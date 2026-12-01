@@ -828,7 +828,13 @@ paths:
   /panel/mesas:
     get:
       tags: [Panel — Mesas]
-      summary: Todas las mesas y asientos activos
+      summary: Todas las mesas, su ocupación de hoy y los asientos activos
+      description: >
+        Cada mesa incluye `ocupacion` calculada con las reservas de hoy que
+        retienen mesa (ventana de 90 minutos): `ocupada` indica si la mesa está
+        ocupada ahora, `libre_a` a qué hora libera y `proxima_reserva` el primer
+        inicio posterior a ahora. Solo hoy; sin reservas relevantes la ocupación
+        es `{ocupada: false, libre_a: null, proxima_reserva: null}`.
       responses:
         '200':
           description: Mesas
@@ -837,7 +843,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  mesas: { type: array, items: { $ref: '#/components/schemas/Mesa' } }
+                  mesas: { type: array, items: { $ref: '#/components/schemas/MesaPanel' } }
                   asientos_activos: { type: integer, example: 38 }
     post:
       tags: [Panel — Mesas]
@@ -1421,6 +1427,19 @@ components:
         capacidad: { type: integer }
         activa: { type: boolean }
         actualizado_en: { type: string, format: date-time }
+
+    MesaPanel:
+      description: Mesa del panel con su ocupación de hoy (solo GET /panel/mesas).
+      allOf:
+        - $ref: '#/components/schemas/Mesa'
+        - type: object
+          properties:
+            ocupacion:
+              type: object
+              properties:
+                ocupada: { type: boolean, example: true }
+                libre_a: { type: string, nullable: true, example: '13:30' }
+                proxima_reserva: { type: string, nullable: true, example: '20:00' }
 
     EstadoLocal:
       type: object
