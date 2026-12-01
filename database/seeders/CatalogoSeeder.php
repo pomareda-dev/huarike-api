@@ -191,6 +191,18 @@ class CatalogoSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Platos destacados en la sección "Especialidades" del home, con su orden.
+     *
+     * @var array<string, int>
+     */
+    public const DESTACADOS = [
+        'Cebiche clásico' => 1,
+        'Arroz con mariscos' => 2,
+        'Causa crocante' => 3,
+        'El marinero' => 4,
+    ];
+
     public function run(): void
     {
         foreach (self::CARTA as $posicion => $grupo) {
@@ -210,6 +222,8 @@ class CatalogoSeeder extends Seeder
                         'precio' => $plato['precio'],
                         'etiquetas' => $plato['etiquetas'],
                         'disponible' => $plato['disponible'] ?? true,
+                        'destacado' => isset(self::DESTACADOS[$plato['nombre']]),
+                        'destacado_posicion' => self::DESTACADOS[$plato['nombre']] ?? null,
                         'foto' => null,
                         'deleted_at' => null,
                     ],

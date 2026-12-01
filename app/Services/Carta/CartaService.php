@@ -79,4 +79,21 @@ class CartaService
             ->keyBy('id')
             ->all();
     }
+
+    /**
+     * Especialidades del home: platos destacados y disponibles, ordenados por
+     * su posición de destacado (docs §5.1).
+     *
+     * @return list<Plato>
+     */
+    public function especialidades(): array
+    {
+        return Plato::query()
+            ->disponibles()
+            ->destacados()
+            ->orderBy('destacado_posicion')
+            ->orderBy('id')
+            ->get()
+            ->all();
+    }
 }

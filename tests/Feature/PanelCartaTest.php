@@ -172,6 +172,66 @@ class PanelCartaTest extends TestCase
         $this->assertSoftDeleted('platos', ['id' => $plato->id]);
     }
 
+    public function test_marca_un_plato_como_destacado_con_posicion(): void
+    {
+        $chaufa = Plato::query()->where('nombre', 'Chaufa de mariscos')->firstOrFail();
+
+        $this->withToken($this->token)
+            ->putJson("/api/v1/panel/platos/{$chaufa->id}", [
+                'categoria_id' => $chaufa->categoria_id,
+                'nombre' => $chaufa->nombre,
+                'precio' => 42.00,
+                'disponible' => true,
+                'destacado' => true,
+                'destacado_posicion' => 3,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.destacado', true)
+            ->assertJsonPath('data.destacado_posicion', 3);
+
+        // Y la carta del panel lo refleja.
+        $platos = collect(
+            $this->withToken($this->token)->getJson('/api/v1/panel/carta')->assertOk()->json('categorias')
+        )->flatMap(fn (array $categoria) => $categoria['platos']);
+
+        $marcado = $platos->firstWhere('id', $chaufa->id);
+
+        $this->assertTrue($marcado['destacado']);
+        $this->assertSame(3, $marcado['destacado_posicion']);
+    }
+
+    public function test_el_put_de_plato_no_toca_destacado_si_no_se_envia(): void
+    {
+        $cebiche = Plato::query()->where('nombre', 'Cebiche clásico')->firstOrFail();
+
+        $this->withToken($this->token)
+            ->putJson("/api/v1/panel/platos/{$cebiche->id}", [
+                'categoria_id' => $cebiche->categoria_id,
+                'nombre' => $cebiche->nombre,
+                'precio' => 45.00,
+                'disponible' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.destacado', true)
+            ->assertJsonPath('data.destacado_posicion', 1);
+    }
+
+    public function test_rechaza_posicion_de_destacado_invalida(): void
+    {
+        $chaufa = Plato::query()->where('nombre', 'Chaufa de mariscos')->firstOrFail();
+
+        $this->withToken($this->token)
+            ->putJson("/api/v1/panel/platos/{$chaufa->id}", [
+                'categoria_id' => $chaufa->categoria_id,
+                'nombre' => $chaufa->nombre,
+                'precio' => 42.00,
+                'destacado' => true,
+                'destacado_posicion' => 'abc',
+            ])
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['destacado_posicion']]);
+    }
+
     public function test_un_cliente_no_puede_tocar_la_carta(): void
     {
         $cliente = User::query()->where('correo', 'demo@elhuarike.com')->firstOrFail();

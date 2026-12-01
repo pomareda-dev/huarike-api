@@ -29,6 +29,8 @@ class PlatoController extends Controller
             'precio' => $request->validated('precio'),
             'etiquetas' => $request->validated('etiquetas') ?? [],
             'disponible' => $request->boolean('disponible', true),
+            'destacado' => $request->boolean('destacado', false),
+            'destacado_posicion' => $request->validated('destacado_posicion'),
         ]);
 
         return (new PlatoResource($plato))->response()->setStatusCode(201);
@@ -43,6 +45,10 @@ class PlatoController extends Controller
             'precio' => $request->validated('precio'),
             'etiquetas' => $request->validated('etiquetas') ?? $plato->etiquetas ?? [],
             'disponible' => $request->has('disponible') ? $request->boolean('disponible') : $plato->disponible,
+            'destacado' => $request->has('destacado') ? $request->boolean('destacado') : $plato->destacado,
+            'destacado_posicion' => $request->has('destacado_posicion')
+                ? $request->validated('destacado_posicion')
+                : $plato->destacado_posicion,
         ])->save();
 
         return new PlatoResource($plato);
