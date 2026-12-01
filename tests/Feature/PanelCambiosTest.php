@@ -21,8 +21,12 @@ class PanelCambiosTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(DatabaseSeeder::class);
+        // Congelar el reloj ANTES de sembrar: si no, los updated_at de los
+        // registros sembrados quedan en el tiempo real, y cualquier fecha real
+        // posterior a la marca congelada hace aparecer "cambios" que no hay.
         Carbon::setTestNow(Carbon::parse('2026-11-25 10:00:00', 'America/Lima'));
+
+        $this->seed(DatabaseSeeder::class);
 
         $this->admin = User::query()->where('correo', 'ana.quispe@elhuarike.pe')->firstOrFail();
     }
