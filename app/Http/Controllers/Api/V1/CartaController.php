@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoriaResource;
 use App\Http\Resources\HorarioResource;
+use App\Http\Resources\PlatoResource;
 use App\Http\Resources\TurnoResource;
 use App\Models\Horario;
 use App\Models\Turno;
@@ -30,6 +31,17 @@ class CartaController extends Controller
         return response()->json([
             'resumen' => $datos['resumen'],
             'categorias' => CategoriaResource::collection($datos['categorias'])->resolve(),
+        ]);
+    }
+
+    /**
+     * Platos destacados de la carta para la sección "Especialidades" del
+     * sitio público (docs §5.1).
+     */
+    public function especialidades(): JsonResponse
+    {
+        return response()->json([
+            'especialidades' => PlatoResource::collection($this->carta->especialidades())->resolve(),
         ]);
     }
 

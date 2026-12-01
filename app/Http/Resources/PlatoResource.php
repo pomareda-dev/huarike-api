@@ -26,6 +26,8 @@ class PlatoResource extends JsonResource
             'etiquetas' => $this->etiquetas ?? [],
             'foto' => FotoService::url($this->foto),
             'disponible' => $this->disponible,
+            'destacado' => $this->destacado,
+            'destacado_posicion' => $this->destacado_posicion,
             'actualizado_en' => $this->updated_at?->toIso8601String(),
         ];
     }

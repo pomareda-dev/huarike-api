@@ -45,6 +45,7 @@ Route::prefix('v1')->group(function (): void {
     // Sitio público.
     Route::middleware('throttle:publico')->group(function (): void {
         Route::get('carta', [CartaController::class, 'carta']);
+        Route::get('especialidades', [CartaController::class, 'especialidades']);
         Route::get('horarios', [CartaController::class, 'horarios']);
         Route::get('turnos', [CartaController::class, 'turnos']);
         Route::get('mesas', [DisponibilidadController::class, 'mesasActivas']);

@@ -40,6 +40,8 @@ class ActualizarPlatoRequest extends FormRequest
             'etiquetas' => ['nullable', 'array', 'max:10'],
             'etiquetas.*' => ['string', 'max:40'],
             'disponible' => ['sometimes', 'boolean'],
+            'destacado' => ['sometimes', 'boolean'],
+            'destacado_posicion' => ['nullable', 'integer', 'min:0', 'max:999'],
         ];
     }
 

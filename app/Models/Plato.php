@@ -22,6 +22,8 @@ class Plato extends Model
         'etiquetas',
         'foto',
         'disponible',
+        'destacado',
+        'destacado_posicion',
     ];
 
     protected function casts(): array
@@ -30,6 +32,8 @@ class Plato extends Model
             'precio' => 'decimal:2',
             'etiquetas' => 'array',
             'disponible' => 'boolean',
+            'destacado' => 'boolean',
+            'destacado_posicion' => 'integer',
         ];
     }
 
@@ -47,5 +51,15 @@ class Plato extends Model
     public function scopeDisponibles(Builder $query): void
     {
         $query->where('disponible', true);
+    }
+
+    /**
+     * Platos destacados para la sección "Especialidades" del home.
+     *
+     * @param  Builder<Plato>  $query
+     */
+    public function scopeDestacados(Builder $query): void
+    {
+        $query->where('destacado', true);
     }
 }

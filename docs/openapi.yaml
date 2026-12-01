@@ -186,6 +186,23 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Categoria' }
 
+  /especialidades:
+    get:
+      tags: [Público]
+      summary: Platos destacados y disponibles para el home
+      security: []
+      responses:
+        '200':
+          description: Especialidades ordenadas por destacado_posicion, luego id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  especialidades:
+                    type: array
+                    items: { $ref: '#/components/schemas/Plato' }
+
   /promociones:
     get:
       tags: [Público]
@@ -765,6 +782,8 @@ paths:
                 precio: { type: number, format: float, example: 45.5 }
                 etiquetas: { type: array, items: { type: string } }
                 disponible: { type: boolean, default: true }
+                destacado: { type: boolean, default: false }
+                destacado_posicion: { type: integer, minimum: 0, maximum: 999, nullable: true }
       responses:
         '201': { description: Plato creado }
         '422': { $ref: '#/components/responses/ValidationError' }
@@ -789,6 +808,8 @@ paths:
                 precio: { type: number }
                 etiquetas: { type: array, items: { type: string } }
                 disponible: { type: boolean }
+                destacado: { type: boolean }
+                destacado_posicion: { type: integer, minimum: 0, maximum: 999, nullable: true }
       responses:
         '200': { description: Plato actualizado }
     delete:
@@ -1380,6 +1401,8 @@ components:
         etiquetas: { type: array, items: { type: string } }
         foto: { type: string, nullable: true, example: storage/platos/abc.jpg }
         disponible: { type: boolean }
+        destacado: { type: boolean }
+        destacado_posicion: { type: integer, minimum: 0, maximum: 999, nullable: true }
         actualizado_en: { type: string, format: date-time }
 
     Promocion:
