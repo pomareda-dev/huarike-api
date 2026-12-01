@@ -16,12 +16,26 @@ use Illuminate\Http\Request;
  */
 class MesaController extends Controller
 {
+    /** Ocupación por defecto: mesa sin reservas de hoy que retengan la franja. */
+    private const array OCUPACION_LIBRE = [
+        'ocupada' => false,
+        'libre_a' => null,
+        'proxima_reserva' => null,
+    ];
+
     public function __construct(private readonly MesaService $mesas) {}
 
     public function index(): JsonResponse
     {
+        $mesas = Mesa::query()->orderBy('numero')->get();
+        $ocupacion = $this->mesas->ocupacionPorMesa();
+
         return response()->json([
-            'mesas' => MesaResource::collection(Mesa::query()->orderBy('numero')->get())->resolve(),
+            'mesas' => collect(MesaResource::collection($mesas)->resolve())->map(
+                fn (array $mesa): array => $mesa + [
+                    'ocupacion' => $ocupacion[$mesa['id']] ?? self::OCUPACION_LIBRE,
+                ],
+            ),
             'asientos_activos' => $this->mesas->asientosActivos(),
         ]);
     }

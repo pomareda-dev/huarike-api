@@ -2,9 +2,11 @@
 
 namespace App\Services\Mesas;
 
+use App\Enums\EstadoReserva;
 use App\Exceptions\ReglaNegocioException;
 use App\Models\Mesa;
 use App\Models\Reserva;
+use App\Support\Fechas;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -87,5 +89,54 @@ class MesaService
     public function asientosActivos(): int
     {
         return (int) Mesa::query()->activas()->sum('capacidad');
+    }
+
+    /**
+     * Ocupación de cada mesa hoy para el indicador del panel: si la mesa
+     * está ocupada ahora (ventana de `duracion_minutos` desde el inicio de
+     * la reserva), a qué hora libera y cuál es su próxima reserva del día.
+     * Solo cuentan los estados que retienen mesa (`ocupanMesa`) y las
+     * reservas de hoy con mesa asignada.
+     *
+     * @return array<int, array{ocupada: bool, libre_a: ?string, proxima_reserva: ?string}>
+     */
+    public function ocupacionPorMesa(): array
+    {
+        $ahora = Fechas::ahora();
+        $hoy = $ahora->toDateString();
+        $duracion = (int) config('huarike.duracion_minutos', 90);
+
+        $reservas = Reserva::query()
+            ->whereDate('fecha', $hoy)
+            ->whereNotNull('mesa_id')
+            ->whereIn('estado', EstadoReserva::ocupanMesa())
+            ->orderBy('hora')
+            ->get(['mesa_id', 'hora']);
+
+        $porMesa = [];
+
+        foreach ($reservas as $reserva) {
+            $mesaId = (int) $reserva->mesa_id;
+            $inicio = Fechas::instante($hoy, $reserva->hora);
+            $fin = $inicio->addMinutes($duracion);
+
+            $porMesa[$mesaId] ??= ['ocupada' => false, 'libre_a' => null, 'proxima_reserva' => null];
+
+            // En curso: inicio ≤ ahora < fin. Ordenadas por hora, la última
+            // ventana en curso es la que libera más tarde.
+            if ($inicio->lessThanOrEqualTo($ahora) && $fin->greaterThan($ahora)) {
+                $porMesa[$mesaId]['ocupada'] = true;
+                $porMesa[$mesaId]['libre_a'] = $fin->format('H:i');
+
+                continue;
+            }
+
+            // Próxima del día: primer inicio posterior a ahora.
+            if ($porMesa[$mesaId]['proxima_reserva'] === null && $inicio->greaterThan($ahora)) {
+                $porMesa[$mesaId]['proxima_reserva'] = $inicio->format('H:i');
+            }
+        }
+
+        return $porMesa;
     }
 }
